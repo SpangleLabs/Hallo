@@ -70,7 +70,7 @@ class DailysSleepField(DailysField):
         await self.message_channel("Good morning!")
         # Check how long they were sleeping
         status_resp = await self.spreadsheet.read_path("/views/sleep_status.json")
-        if not status_resp["is_sleeping"]:
+        if status_resp["is_sleeping"] is True:
             await self.message_channel("Weird, the sleep status endpoint says you're still asleep")
         else:
             time_asleep_str = status_resp["time_asleep"]
