@@ -78,7 +78,7 @@ class DailysSleepField(DailysField):
             total_minutes = time_asleep.total_seconds() // 60
             sleep_hours = total_minutes // 60
             sleep_minutes = total_minutes - (60 * sleep_hours)
-            await self.message_channel(f"You were asleep for {sleep_hours} hours and {sleep_minutes} minutes")
+            await self.message_channel(f"You were asleep for {int(sleep_hours)} hours and {int(sleep_minutes)} minutes")
         return
 
     async def parse_sleep_message(
