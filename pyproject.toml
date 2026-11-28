@@ -12,7 +12,7 @@ duolingo-api = "^0.5.4"
 publicsuffixlist = "^1.0.2.20260412"
 isodate = "^0.7.2"
 simple-heartbeat = "^0.1.3"
-yippi = "^0.2.0.1"
+yippi = { git = "https://github.com/Deer-Spangle/Yippi.git", branch = "master" }
 prometheus-client = "^0.12.0"
 cffi = "^1.15.1"
 yarl = "^1.23.0"
