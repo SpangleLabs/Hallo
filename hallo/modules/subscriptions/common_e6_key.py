@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from yippi import YippiClient
+from yippi import AsyncYippiClient
 
 from hallo.modules.user_data import UserDataParser, E6KeyData
 from hallo.modules.subscriptions.subscription_common import SubscriptionCommon
@@ -16,14 +16,14 @@ class E6KeysCommon(SubscriptionCommon):
 
     def __init__(self, hallo_obj: 'Hallo') -> None:
         super().__init__(hallo_obj)
-        self.list_clients: dict['User', YippiClient] = dict()
+        self.list_clients: dict['User', AsyncYippiClient] = dict()
 
-    def get_client_by_user(self, user: 'User', allow_default: bool = True) -> YippiClient:
+    def get_client_by_user(self, user: 'User', allow_default: bool = True) -> AsyncYippiClient:
         if user in self.list_clients:
             return self.list_clients[user]
         user_data_parser = UserDataParser()
         e6_data: E6KeyData = user_data_parser.get_data_by_user_and_type(user, E6KeyData)
-        client = YippiClient("Hallo", "??", "dr-spangle")
+        client = AsyncYippiClient("Hallo", "??", "dr-spangle")
         if e6_data is not None:
             client.login(e6_data.username, e6_data.api_key)
         elif allow_default:
@@ -39,7 +39,7 @@ class E6KeysCommon(SubscriptionCommon):
         self.add_client(user, client)
         return client
 
-    def add_client(self, user: 'User', client: YippiClient) -> None:
+    def add_client(self, user: 'User', client: AsyncYippiClient) -> None:
         self.list_clients[user] = client
 
     def to_json(self) -> dict | None:

@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from yippi import Post, Rating, YippiClient
+from yippi import Post, Rating, AsyncYippiClient
 
 from hallo.modules.subscriptions.common_e6_key import E6KeysCommon
 from hallo.modules.subscriptions.source_e621 import E621Source, e6_client_from_input
@@ -68,7 +68,7 @@ class E621TaggingMenu(Menu):
             self,
             msg: EventMessage,
             user: User,
-            e6_client: YippiClient,
+            e6_client: AsyncYippiClient,
             post_id: int,
             search: str,
             tag_results: dict[str, bool],
@@ -76,7 +76,7 @@ class E621TaggingMenu(Menu):
     ) -> None:
         super().__init__(msg)
         self.user: User = user
-        self.e6_client: YippiClient = e6_client
+        self.e6_client: AsyncYippiClient = e6_client
         self.post_id: int = post_id
         self.search: str = search
         self.tag_results: dict[str, bool] = tag_results
@@ -99,7 +99,7 @@ class E621TaggingMenu(Menu):
             self.tag_results[tag] = not self.tag_results[tag]
             return await self.update_tag_menu()
         if event.callback_data == "refresh":
-            post = self.e6_client.post(self.post_id)
+            post = await self.e6_client.post(self.post_id)
             post_tags = [tag for tag_list in post.tags.values() for tag in tag_list]
             old_tag_results = self.tag_results
             self.tag_results = {tag: tag in post_tags for tag in self.tag_results.keys()}
@@ -109,7 +109,7 @@ class E621TaggingMenu(Menu):
                 self.clicked = False
                 return
         if event.callback_data == "submit":
-            post = self.e6_client.post(self.post_id)
+            post = await self.e6_client.post(self.post_id)
             negative_tags = set(tag for tag in self.tag_results.keys() if self.tag_results[tag] is False)
             positive_tags = set(tag for tag in self.tag_results.keys() if self.tag_results[tag] is True)
             current_tags = set(tag for tag_list in post.tags.values() for tag in tag_list)
@@ -130,12 +130,12 @@ class E621TaggingMenu(Menu):
             text = self.text_for_post(post, "\n".join(suffix))
             return await self.update(text, menu_buttons)
         if event.callback_data == "cancel":
-            post = self.e6_client.post(self.post_id)
+            post = await self.e6_client.post(self.post_id)
             text = self.text_for_post(post)
             menu_buttons = buttons_for_submission(self.tag_results, self.page)
             return await self.update(text, menu_buttons)
         if event.callback_data == "save":
-            post = self.e6_client.post(self.post_id)
+            post = await self.e6_client.post(self.post_id)
             negative_tags = set(tag for tag in self.tag_results.keys() if self.tag_results[tag] is False)
             positive_tags = set(tag for tag in self.tag_results.keys() if self.tag_results[tag] is True)
             current_tags = set(tag for tag_list in post.tags.values() for tag in tag_list)
@@ -151,7 +151,7 @@ class E621TaggingMenu(Menu):
             new_tag_dict["general"].extend(positive_tags)
             post.tags = new_tag_dict
             has_notes = post._original_data["has_notes"]
-            post.update(has_notes=has_notes, reason="Tag change via Hallo bot")
+            await post.update(has_notes=has_notes, reason="Tag change via Hallo bot")
             return await self.update(text, None)
 
     async def update_tag_menu(self) -> None:
@@ -203,7 +203,7 @@ class E621TaggingSource(E621Source):
     def __init__(
             self,
             search: str,
-            e6_client: YippiClient,
+            e6_client: AsyncYippiClient,
             sub_repo: 'SubscriptionRepo',
             owner: User,
             tags: list[str],
@@ -273,7 +273,7 @@ class E621TaggingSource(E621Source):
         output = text_for_post(item, prefix=self.item_text_prefix())
         image_url = item.file["url"]
         menu_buttons = buttons_for_submission(tag_results)
-        if item.file["ext"] in ["swf", "webm"] or image_url is None:
+        if item.file_meta["ext"] in ["swf", "webm"] or image_url is None:
             msg = EventMessage(server, channel, user, output, inbound=False, menu_buttons=menu_buttons)
         else:
             msg = EventMessageWithPhoto(

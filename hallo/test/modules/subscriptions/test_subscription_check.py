@@ -1,7 +1,7 @@
 from datetime import timedelta
 from unittest.mock import Mock
 
-from yippi import YippiClient
+from yippi import AsyncYippiClient
 
 from hallo.events import EventMinute, EventMessage
 from hallo.modules.subscriptions.source_e621 import E621Source
@@ -16,7 +16,7 @@ async def test_run_all(tmp_path, hallo_getter):
     SubscriptionRepo.STORE_FILE = tmp_path / "subs.json"
     SubscriptionRepo.MENU_STORE_FILE = tmp_path / "menus.json"
     # Set up test servers and channels
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     serv1 = ServerMock(test_hallo)
     serv1.name = "test_serv1"
     chan1 = serv1.get_channel_by_address("test_chan1".lower(), "test_chan1")
@@ -90,7 +90,7 @@ async def test_run_by_search(tmp_path, hallo_getter):
     SubscriptionRepo.STORE_FILE = tmp_path / "subs.json"
     SubscriptionRepo.MENU_STORE_FILE = tmp_path / "menus.json"
     # Set up test servers and channels
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     serv1 = ServerMock(test_hallo)
     serv1.name = "test_serv1"
     chan1 = serv1.get_channel_by_address("test_chan1".lower(), "test_chan1")
@@ -169,7 +169,7 @@ async def test_run_passive(tmp_path, hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
     SubscriptionRepo.STORE_FILE = tmp_path / "subs.json"
     SubscriptionRepo.MENU_STORE_FILE = tmp_path / "menus.json"
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     # Set up test servers and channels
     serv1 = ServerMock(test_hallo)
     serv1.name = "test_serv1"

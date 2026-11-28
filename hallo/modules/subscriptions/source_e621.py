@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from yippi import Post, Rating, YippiClient
+from yippi import Post, Rating, AsyncYippiClient
 
 from hallo.destination import Channel, User, Destination
 from hallo.events import EventMessage, EventMessageWithPhoto
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from hallo.modules.subscriptions.subscription_repo import SubscriptionRepo
 
 
-def e6_client_from_input(user: User, sub_repo: 'SubscriptionRepo') -> YippiClient:
+def e6_client_from_input(user: User, sub_repo: 'SubscriptionRepo') -> AsyncYippiClient:
     e6_keys = sub_repo.get_common_config_by_type(E6KeysCommon)
     e6_client = e6_keys.get_client_by_user(user)
     return e6_client
@@ -25,13 +25,13 @@ class E621Source(StreamSource[Post]):
     def __init__(
             self,
             search: str,
-            e6_client: YippiClient,
+            e6_client: AsyncYippiClient,
             owner: User,
             last_keys: list[Key] = None
     ) -> None:
         super().__init__(last_keys)
         self.search: str = search
-        self.e6_client: YippiClient = e6_client
+        self.e6_client: AsyncYippiClient = e6_client
         self.owner: User = owner
 
     def matches_name(self, name_clean: str) -> bool:
@@ -51,7 +51,7 @@ class E621Source(StreamSource[Post]):
         )
 
     async def current_state(self) -> list[Post]:
-        return self.e6_client.posts(self.search)
+        return await self.e6_client.posts(self.search)
 
     def item_to_key(self, item: Post) -> Key:
         return item.id
@@ -69,7 +69,7 @@ class E621Source(StreamSource[Post]):
         rating = rating_dict.get(item.rating, "(Unknown)")
         # Construct output
         output = f'Update on "{self.search}" e621 search. {link} {rating}'
-        if item.file["ext"] in ["swf", "webm"] or item.file["url"] is None:
+        if item.file_meta["ext"] in ["swf", "webm"] or item.file["url"] is None:
             return EventMessage(server, channel, user, output, inbound=False)
         image_url = item.file["url"]
         return EventMessageWithPhoto(

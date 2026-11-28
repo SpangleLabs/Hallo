@@ -1,5 +1,5 @@
 import pytest
-from yippi import YippiClient
+from yippi import AsyncYippiClient
 
 from hallo.events import EventMessage, EventMessageWithPhoto
 from hallo.modules.subscriptions.source_e621 import E621Source
@@ -8,7 +8,7 @@ from hallo.modules.subscriptions.subscription_repo import SubscriptionRepo
 
 async def test_init(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     rf = E621Source("cabinet", e6_client, test_hallo.test_user)
     keys = [
         "search",
@@ -20,7 +20,7 @@ async def test_init(hallo_getter):
 
 async def test_matches_name(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     rf = E621Source("Cabinet ", e6_client, test_hallo.test_user)
 
     assert rf.matches_name("cabinet")
@@ -28,7 +28,7 @@ async def test_matches_name(hallo_getter):
 
 async def test_title(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     rf = E621Source("cabinet", e6_client, test_hallo.test_user)
 
     assert "\"cabinet\"" in rf.title
@@ -46,7 +46,7 @@ async def test_from_input(hallo_getter):
 @pytest.mark.external_integration
 async def test_current_state(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     rf = E621Source("cabinet", e6_client, test_hallo.test_user)
 
     state = rf.current_state()
@@ -68,7 +68,7 @@ async def test_current_state(hallo_getter):
 @pytest.mark.external_integration
 async def test_item_to_key(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     rf = E621Source("cabinet", e6_client, test_hallo.test_user)
     item = e6_client.post(1092773)
 
@@ -78,7 +78,7 @@ async def test_item_to_key(hallo_getter):
 @pytest.mark.external_integration
 async def test_item_to_event(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     rf = E621Source("chital", e6_client, test_hallo.test_user)
     item = e6_client.post(1092773)
 
@@ -97,7 +97,7 @@ async def test_item_to_event(hallo_getter):
 @pytest.mark.external_integration
 async def test_item_to_event__no_embed(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     rf = E621Source("acrobatics", e6_client, test_hallo.test_user)
     item = e6_client.post(257069)
 
@@ -115,7 +115,7 @@ async def test_item_to_event__no_embed(hallo_getter):
 
 async def test_json(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     test_e621_search = "cabinet"
     # Create example source

@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from yippi import Post, YippiClient
+from yippi import Post, AsyncYippiClient
 
 from hallo.modules.subscriptions.source_e621 import e6_client_from_input
 from hallo.modules.subscriptions.source_e621_tagging import E621TaggingMenu, text_for_post, E621TaggingSource
@@ -36,7 +36,7 @@ class E621BacklogTaggingSource(E621TaggingSource):
     def __init__(
             self,
             search: str,
-            e6_client: YippiClient,
+            e6_client: AsyncYippiClient,
             sub_repo: 'SubscriptionRepo',
             owner: User,
             tags: list[str],
@@ -64,23 +64,23 @@ class E621BacklogTaggingSource(E621TaggingSource):
 
     async def current_state(self) -> list[Post]:
         if self.start_id is None:
-            self.start_id = self.find_start_id()
-            self.generate_next_batch()
+            self.start_id = await self.find_start_id()
+            await self.generate_next_batch()
             return []
         post_data = []
         for post_id in self.current_batch_ids:
-            post = self.e6_client.post(post_id)
+            post = await self.e6_client.post(post_id)
             post_data.append(post)
         return post_data
 
-    def find_start_id(self) -> int:
+    async def find_start_id(self) -> int:
         search = f"{self.search} order:-id"
-        posts = self.e6_client.posts(search)
+        posts = await self.e6_client.posts(search)
         if not posts:
             raise SubscriptionException("There are no results for this search.")
         return posts[0].id
 
-    def generate_next_batch(self) -> None:
+    async def generate_next_batch(self) -> None:
         # Update sent IDs
         self.sent_ids += self.current_batch_ids
         # Build search query
@@ -89,7 +89,7 @@ class E621BacklogTaggingSource(E621TaggingSource):
         new_posts = []
         page = 1
         while len(new_posts) < self.batch_size:
-            page_posts = self.e6_client.posts(search, page=page)
+            page_posts = await self.e6_client.posts(search, page=page)
             # Check if page is empty
             if not page_posts:
                 break
@@ -101,7 +101,7 @@ class E621BacklogTaggingSource(E621TaggingSource):
         if self.remaining_count is not None:
             self.remaining_count -= len(self.current_batch_ids)
 
-    def get_remaining_count(self) -> int:
+    async def get_remaining_count(self) -> int:
         if self.remaining_count is not None:
             return self.remaining_count
         if self.sent_ids:
@@ -112,7 +112,7 @@ class E621BacklogTaggingSource(E621TaggingSource):
         count_posts = 0
         page = 1
         while True:
-            page_posts = len(self.e6_client.posts(search, page=page))
+            page_posts = len(await self.e6_client.posts(search, page=page))
             if page_posts:
                 count_posts += page_posts
                 page += 1
@@ -142,14 +142,14 @@ class E621BacklogTaggingSource(E621TaggingSource):
                     return False
         # Post up to `count` new posts.
         self.batch_size = count
-        self.generate_next_batch()
+        await self.generate_next_batch()
         if not self.current_batch_ids:
             resp = event.create_response(
                 f"There are no remaining posts for the \"{self.search}\" backlog subscription!"
             )
             self.remaining_count = 0
         else:
-            remaining_count = self.get_remaining_count()
+            remaining_count = await self.get_remaining_count()
             resp = event.create_response(
                 f"Okay, will send {self.batch_size} more \"{self.search}\" updates. There are about {remaining_count} posts left."
             )

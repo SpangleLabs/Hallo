@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from yippi import YippiClient
+from yippi import AsyncYippiClient
 
 from hallo.events import EventMessage
 from hallo.modules.subscriptions.source_e621 import E621Source
@@ -12,7 +12,7 @@ from hallo.test.modules.subscriptions.mock_subscriptions import mock_sub_repo
 async def test_remove_by_search(tmp_path, hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
     mock_sub_repo(tmp_path, test_hallo)
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     another_chan = test_hallo.test_server.get_channel_by_address("another_channel")
     # Get subscription list
     e621_check_class = test_hallo.function_dispatcher.get_function_by_name(
@@ -50,7 +50,7 @@ async def test_remove_by_search(tmp_path, hallo_getter):
 async def test_remove_multiple_matching_searches(tmp_path, hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
     mock_sub_repo(tmp_path, test_hallo)
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     another_chan = test_hallo.test_server.get_channel_by_address("another_channel")
     # Get subscription list
     e621_check_class = test_hallo.function_dispatcher.get_function_by_name(
@@ -100,7 +100,7 @@ async def test_remove_multiple_matching_searches(tmp_path, hallo_getter):
 async def test_remove_no_match(tmp_path, hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
     mock_sub_repo(tmp_path, test_hallo)
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     another_chan = test_hallo.test_server.get_channel_by_address("another_channel")
     # Get subscription list
     e621_check_class = test_hallo.function_dispatcher.get_function_by_name(

@@ -4,7 +4,7 @@ import os
 from typing import Type
 
 import pytest
-from yippi import YippiClient
+from yippi import AsyncYippiClient
 
 import hallo.modules.subscriptions.subscription
 from hallo.destination import User
@@ -35,7 +35,7 @@ def fa_key_from_env(test_user: User) -> FAKey:
 async def source_objects(hallo_getter) -> list[Source]:
     test_hallo = await hallo_getter({"subscriptions"})
     fa_key = fa_key_from_env(test_hallo.test_user)
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     sub_objs = list()
     sub_objs.append(E621Source("cabinet", e6_client, test_hallo.test_user))

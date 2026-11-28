@@ -1,5 +1,5 @@
 import pytest
-from yippi import YippiClient
+from yippi import AsyncYippiClient
 
 from hallo.events import EventMessage, EventMessageWithPhoto
 from hallo.modules.subscriptions.source_e621_tagging import E621TaggingSource
@@ -10,7 +10,7 @@ from hallo.modules.user_data import E6KeyData
 
 async def test_init(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     rf = E621TaggingSource("cabinet", e6_client, sub_repo, test_hallo.test_user, ["table", "legs"])
     keys = [
@@ -25,7 +25,7 @@ async def test_init(hallo_getter):
 
 async def test_matches_name(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     rf = E621TaggingSource("Cabinet ", e6_client, sub_repo, test_hallo.test_user, ["table", "legs"])
 
@@ -34,7 +34,7 @@ async def test_matches_name(hallo_getter):
 
 async def test_title(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     rf = E621TaggingSource("cabinet", e6_client, sub_repo, test_hallo.test_user, ["table", "legs"])
 
@@ -67,7 +67,7 @@ async def test_from_input__no_user_data(hallo_getter):
 @pytest.mark.external_integration
 async def test_current_state(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     rf = E621TaggingSource("cabinet", e6_client, sub_repo, test_hallo.test_user, ["table", "legs"])
 
@@ -90,7 +90,7 @@ async def test_current_state(hallo_getter):
 @pytest.mark.external_integration
 async def test_item_to_key(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     rf = E621TaggingSource("cabinet", e6_client, sub_repo, test_hallo.test_user, ["table", "legs"])
     item = e6_client.post(1092773)
@@ -101,7 +101,7 @@ async def test_item_to_key(hallo_getter):
 @pytest.mark.external_integration
 async def test_item_to_event(hallo_getter, tmp_path):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     sub_repo.MENU_STORE_FILE = tmp_path / "subscription_menus.json"
     sub_repo.load_menu_cache(test_hallo)
@@ -137,7 +137,7 @@ async def test_item_to_event(hallo_getter, tmp_path):
 @pytest.mark.external_integration
 async def test_item_to_event__no_embed(hallo_getter, tmp_path):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     sub_repo.MENU_STORE_FILE = tmp_path / "subscription_menus.json"
     sub_repo.load_menu_cache(test_hallo)
@@ -172,7 +172,7 @@ async def test_item_to_event__no_embed(hallo_getter, tmp_path):
 
 async def test_json(hallo_getter):
     test_hallo = await hallo_getter({"subscriptions"})
-    e6_client = YippiClient("hallo_test", "0.1.0", "dr-spangle")
+    e6_client = AsyncYippiClient("hallo_test", "0.1.0", "dr-spangle")
     sub_repo = SubscriptionRepo(test_hallo)
     test_e621_search = "cabinet"
     test_tags = ["table", "legs"]
