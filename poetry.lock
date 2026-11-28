@@ -2154,4 +2154,4 @@ resolved_reference = "5f14dfad20fb777d1585f40eca007c2745719b1a"
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "43ccfe6ed1da21566239f263e10490f48212637302651668ca71e62b46d01a62"
+content-hash = "b101adc32c6a446a74ba086da53fa8a2d566d53a7d161d8a89fa5c409f27a44d"
