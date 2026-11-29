@@ -57,16 +57,18 @@ class DailysMoodField(DailysField):
         """
         async with self.lock:
             # Get today's data, unless it's empty, then get yesterday's, unless it's full, then use today's.
-            yesterday_date = mood_date - timedelta(1)
-            today_raw = await self.load_data(mood_date)
-            today_data = MoodDay.from_dict(today_raw, mood_date)
+            today_data = await self.fetch_mood_day_for_date(mood_date)
             if today_data.is_empty():
-                yesterday_raw = await self.load_data(yesterday_date)
-                yesterday_data = MoodDay.from_dict(yesterday_raw, yesterday_date)
+                yesterday_date = mood_date - timedelta(1)
+                yesterday_data = await self.fetch_mood_day_for_date(yesterday_date)
                 if yesterday_data.is_empty() or yesterday_data.is_full(self.times):
                     return today_data
                 return yesterday_data
             return today_data
+
+    async def fetch_mood_day_for_date(self, mood_date: date) -> MoodDay:
+        raw = await self.load_data(mood_date)
+        return MoodDay.from_dict(raw, mood_date)
 
     async def has_triggered_for_time(self, mood_date: date, time_val: MoodTime) -> bool:
         # Check cache for true values
@@ -199,6 +201,9 @@ class DailysMoodField(DailysField):
         sent_msg_id = evt.message_id
         # Update data
         async with self.lock:
+            # Fetch new mood day, in case other changes happened
+            mood_day = await self.fetch_mood_day_for_date(mood_day.mood_date)
+            # Add new request and save
             mood_day.add_request(time_val, sent_msg_id)
             await self.save_day(mood_day)
         return None
@@ -215,9 +220,13 @@ class DailysMoodField(DailysField):
                 "This mood measurement doesn't seem to have the right number of datapoints"
             ))
         async with self.lock:
+            # Parse measurement data
             measurement_data = {
                 mood_key: mood_val for mood_key, mood_val in zip(self.moods, [int(x) for x in mood_str])
             }
+            # Re-fetch mood day in case it has changed (e.g. other measurements came in)
+            mood_day = await self.fetch_mood_day_for_date(mood_day.mood_date)
+            # Set the measurement and save
             mood_day.set_measurement(time_val, measurement_data)
             await self.save_day(mood_day)
         return await evt.reply(evt.create_response(
